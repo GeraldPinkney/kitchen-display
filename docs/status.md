@@ -31,6 +31,7 @@ work-tracking rule in `AGENTS.md`).
 | #33 P3 producer cutover (phase 2 done) | cut over to `photo_app` on dockerpi, retire the legacy sync pipeline |
 | #29 P2 rotation state (closed, superseded by #33) | state now lives in `photo_app`'s display history |
 | #30 photo-sync PROPFIND timeout (closed, superseded by #33) | fixed upstream in `photo_app` #30; tool deleted in P3 phase 3 |
+| #37 display rotation 180° (closed) | `kiosk/kanshi-config` + `kiosk/rc.xml`, installed by `provision/install.sh` |
 
 Closed: #1 hardware, #2 repo prep, #3 solar page, #7 display toggle, #9 power draw
 (not planned — the smart plug was dropped as K12), #12 solar embed, #13, #14 (owner
@@ -40,8 +41,10 @@ verified blank/wake after 60 min idle), #16 provisioning split, #20 battery tile
 
 - Pi: `hermes@192.168.178.56` (Pi 5), display **`HDMI-A-2`** (verified with `wlopm`;
   the old notes said `HDMI-A-1`, which is why `wlopm --off HDMI-A-1` never blanked
-  anything) 1920x1200 @59.95 Hz, 1.5 scale (1280x800 logical), touch `HID 0712:000a`,
-  compositor labwc + kanshi, WiFi only.
+  anything) 1920x1200 @59.95 Hz, 1.5 scale (1280x800 logical), touch `HID 0712:000a`
+  mapped to `HDMI-A-2`, compositor labwc + kanshi (`output * enable transform 180`
+  since the panel is mounted upside down; `wlr-randr` reports `Transform: 180`),
+  WiFi only.
 - Home Assistant: `http://192.168.178.84/kitchen-display/home?kiosk`.
 - Solar page served on the panel: `http://192.168.178.56:8788/solar.html`
   (from `~/.local/share/kitchen-display/solar.html`).

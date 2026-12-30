@@ -164,3 +164,39 @@ def test_http_service_serves_kiosk_data_dir_on_port_8788(repo_root):
     assert "http.server" in exec_start and "8788" in exec_start, exec_start
     assert "0.0.0.0" in exec_start, exec_start
     assert "%h/.local/share/kitchen-display" in exec_start, exec_start
+
+
+def test_kanshi_profile_rotates_the_output_180(repo_root):
+    """#37: the panel is physically mounted upside down.
+
+    kanshi applies the output transform at login on this image; wlr-randr alone
+    would be lost on the nightly reboot. `output *` keeps the profile matching if
+    the HDMI connector name changes between HDMI-A-1 and HDMI-A-2.
+    """
+    import re
+
+    path = repo_root / "kiosk" / "kanshi-config"
+    if not path.is_file():
+        pytest.fail("missing kiosk/kanshi-config")
+    body = path.read_text()
+    assert "profile" in body
+    assert re.search(r"output\s+\*\s+[^\n]*transform\s+180", body), body
+    assert "transform normal" not in body
+    # The kiosk scales in Chromium (KIOSK_SCALE=1.5), not in the compositor.
+    assert "scale" not in body
+
+
+def test_labwc_rc_maps_touch_to_the_real_output(repo_root):
+    """Touch coordinates follow the output transform only when mapped to it."""
+    import xml.etree.ElementTree as ET
+
+    path = repo_root / "kiosk" / "rc.xml"
+    if not path.is_file():
+        pytest.fail("missing kiosk/rc.xml")
+    root = ET.fromstring(path.read_text())
+    ns = {"ob": "http://openbox.org/3.4/rc"}
+    touches = root.findall("ob:touch", ns)
+    assert touches, "rc.xml has no <touch> mapping"
+    assert any(t.get("mapToOutput") == "HDMI-A-2" for t in touches), \
+        [t.attrib for t in touches]
+    assert all(t.get("deviceName") for t in touches), "touch mapping needs a device name"

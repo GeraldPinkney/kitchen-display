@@ -371,3 +371,35 @@ def test_staged_installer_ships_the_idle_policy(repo_root, tmp_path):
     autostart = (temp_home / ".config" / "labwc" / "autostart").read_text()
     assert "kitchen-idle-policy.service" in autostart, autostart
     assert "swayidle -w" not in autostart, "the installer must not seed a stale inline swayidle"
+
+
+def test_dry_run_plans_the_display_rotation(repo_root):
+    proc = run_dry(repo_root)
+    assert proc.returncode == 0, proc.stderr
+    out = proc.stdout
+    assert "180-degree display rotation" in out
+    assert ".config/kanshi/config" in out
+    assert ".config/labwc/rc.xml" in out
+
+
+def test_staged_installer_ships_the_rotation_and_touch_mapping(repo_root, tmp_path):
+    """#37: a rebuild must come back rotated, with touch mapped to HDMI-A-2."""
+    proc, temp_home = _stage_and_run_installer(repo_root, tmp_path)
+    assert proc.returncode == 0, proc.stderr
+
+    kanshi = temp_home / ".config" / "kanshi" / "config"
+    assert kanshi.is_file(), f"missing installed kanshi config in {kanshi.parent}"
+    assert kanshi.read_text() == (repo_root / "kiosk" / "kanshi-config").read_text()
+    assert "transform 180" in kanshi.read_text()
+
+    rc = temp_home / ".config" / "labwc" / "rc.xml"
+    assert rc.is_file(), f"missing installed labwc rc.xml in {rc.parent}"
+    assert rc.read_text() == (repo_root / "kiosk" / "rc.xml").read_text()
+    assert 'mapToOutput="HDMI-A-2"' in rc.read_text()
+
+    # Second run leaves unchanged files alone (same inode and mtime).
+    before = {p: (p.stat().st_ino, p.stat().st_mtime_ns) for p in (kanshi, rc)}
+    proc2, _ = _stage_and_run_installer(repo_root, tmp_path, temp_home=temp_home)
+    assert proc2.returncode == 0, proc2.stderr
+    for p, stat in before.items():
+        assert (p.stat().st_ino, p.stat().st_mtime_ns) == stat

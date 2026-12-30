@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+	<!-- Map the touch panel to its real output so labwc applies the output
+	     transform (180) to touch coordinates; HDMI-A-1 does not exist here (#37). -->
+	<touch deviceName="HID 0712:000a (USB 1-1)" mapToOutput="HDMI-A-2" mouseEmulation="yes"/>
+</openbox_config>
