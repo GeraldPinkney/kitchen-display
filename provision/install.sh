@@ -33,6 +33,9 @@ HTTP_UNIT_DEST="${USER_UNIT_DIR}/kitchen-display-http.service"
 IDLE_UNIT_DEST="${USER_UNIT_DIR}/kitchen-idle-policy.service"
 LABWC_DIR="${KIOSK_HOME}/.config/labwc"
 AUTOSTART_DEST="${LABWC_DIR}/autostart"
+LABWC_RC_DEST="${LABWC_DIR}/rc.xml"
+KANSHI_DIR="${KIOSK_HOME}/.config/kanshi"
+KANSHI_CONFIG_DEST="${KANSHI_DIR}/config"
 DEFAULT_URL="http://192.168.178.84/kitchen-display/home?kiosk"
 
 PACKAGES=(
@@ -66,7 +69,7 @@ print_plan() {
 [plan] 4. Initialize default URL file ${URL_FILE} (${DEFAULT_URL}) and local static data directory ${DATA_DIR}
 [plan] 5. Install launcher script to ${LAUNCHER_DEST}
 [plan] 6. Install systemd user units kitchen-display.service (${USER_UNIT_DEST}), kitchen-display-http.service (${HTTP_UNIT_DEST}) and kitchen-idle-policy.service (${IDLE_UNIT_DEST}) and enable linger
-[plan] 7. Install labwc autostart entry to ${AUTOSTART_DEST}
+[plan] 7. Install labwc autostart entry to ${AUTOSTART_DEST}, 180-degree display rotation (${KANSHI_CONFIG_DEST}) and touch output mapping (${LABWC_RC_DEST})
 [plan] 8. Install the nightly 02:30 reboot units (kitchen-display-reboot.service, kitchen-display-reboot.timer) from provision/system/ and enable the timer
 [plan] 9. ${PLAN_9}
 [plan] 10. ${PLAN_10}
@@ -211,6 +214,19 @@ install -d -m 0755 -o "${KIOSK_USER}" -g "${KIOSK_GROUP}" "${LABWC_DIR}"
 if [[ ! -f "${AUTOSTART_DEST}" ]] || ! cmp -s "${REPO_ROOT}/kiosk/autostart" "${AUTOSTART_DEST}"; then
     install -m 0755 -o "${KIOSK_USER}" -g "${KIOSK_GROUP}" \
         "${REPO_ROOT}/kiosk/autostart" "${AUTOSTART_DEST}"
+fi
+
+# Display mounted upside down (#37): the kanshi profile flips the output 180 degrees
+# and rc.xml maps touch to the real output (HDMI-A-2) so touch coordinates follow
+# the transform. kanshi is started from autostart.
+install -d -m 0755 -o "${KIOSK_USER}" -g "${KIOSK_GROUP}" "${KANSHI_DIR}"
+if [[ ! -f "${KANSHI_CONFIG_DEST}" ]] || ! cmp -s "${REPO_ROOT}/kiosk/kanshi-config" "${KANSHI_CONFIG_DEST}"; then
+    install -m 0644 -o "${KIOSK_USER}" -g "${KIOSK_GROUP}" \
+        "${REPO_ROOT}/kiosk/kanshi-config" "${KANSHI_CONFIG_DEST}"
+fi
+if [[ ! -f "${LABWC_RC_DEST}" ]] || ! cmp -s "${REPO_ROOT}/kiosk/rc.xml" "${LABWC_RC_DEST}"; then
+    install -m 0644 -o "${KIOSK_USER}" -g "${KIOSK_GROUP}" \
+        "${REPO_ROOT}/kiosk/rc.xml" "${LABWC_RC_DEST}"
 fi
 
 # 8. Nightly reboot units. The canonical files live in provision/system/ (installed

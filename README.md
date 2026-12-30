@@ -36,7 +36,7 @@ panel. Nothing here is a datasheet projection.
 | Component | Model / Spec | Notes |
 | --- | --- | --- |
 | Compute | Raspberry Pi 5 | Runs Raspberry Pi OS Trixie 64-bit desktop |
-| Display | Waveshare 10.1" IPS capacitive touch (1920x1200) | HDMI video + USB touch; lands as `HDMI-A-2`, 1920x1200 @59.95 Hz |
+| Display | Waveshare 10.1" IPS capacitive touch (1920x1200) | HDMI video + USB touch; lands as `HDMI-A-2`, 1920x1200 @59.95 Hz; mounted upside down, so kanshi applies `transform 180` (`kiosk/kanshi-config`) and `kiosk/rc.xml` maps touch to `HDMI-A-2` |
 | Power | Official Raspberry Pi 27W USB-C PSU | Dedicated Pi 5 power supply |
 | Stand | Waveshare included desktop stand | Countertop placement (no wall mount) |
 | Network | LAN-only (Wi-Fi) | `eth0` reports `NO-CARRIER` by design; the panel is not cabled |
